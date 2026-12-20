@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, TouchableOpacity, Text, TextInput, Image, StyleSheet, View, ActivityIndicator } from 'react-native';
-
+import ProfileScreen from './ProfileScreen';
 
 import { useUser } from '../../context/UserContext';
 import { useNavigation } from '@react-navigation/native';
@@ -19,7 +19,7 @@ export default function EditProfileScreen() {
   const [favouriteGenre, setFavouriteGenre] = useState(userData?.favouriteGenre || '');
   const [favouriteBook, setFavouriteBook] = useState(userData?.favouriteBook || '');
 
-  const [readingGoal, setReadingGoal] = useState(userData?.readingGoal || '');
+  const [readingGoal, setReadingGoal] = useState(userData?.readingGoal ? String(userData.readingGoal) : '');
 
 
   const [imageUri, setImageUri] = useState(
@@ -98,10 +98,9 @@ export default function EditProfileScreen() {
         favouriteBook: favouriteBook.trim(),
         photoURL: photoURL,
         readingGoal: Number(readingGoal) || 0,
-
       });
 
-      navigation.goBack();
+      navigation.goBack(ProfileScreen);
     } catch (error) {
 
       console.log('Error updating profile:', error);
@@ -126,7 +125,7 @@ export default function EditProfileScreen() {
           source={
             imageUri
               ? { uri: imageUri }
-              : require('../../../assets/melody.jpg')
+              : require('../../../assets/profile/deer.jpg')
           }
           style={styles.userImage}
         />
@@ -158,7 +157,7 @@ export default function EditProfileScreen() {
         />
 
         <TextInput
-          placeholder="Tell us your favourite book genre..."
+          placeholder="What's your favourite book genre..."
           value={favouriteGenre}
           onChangeText={setFavouriteGenre}
           style={[styles.input, styles.favouriteGenreInput]}
@@ -252,12 +251,12 @@ const styles = StyleSheet.create({
   saveButton: {
     backgroundColor: theme.colors?.primary || '#393939',
     padding: 15,
-
     borderRadius: 10,
+    marginBottom:200,
     width: '100%',
     alignItems: 'center',
-
     marginTop: 30,
+    
   },
 
   saveText: {
