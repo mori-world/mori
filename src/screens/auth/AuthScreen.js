@@ -36,7 +36,6 @@ export default function AuthScreen({ navigation }) {
 
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
-      navigation.replace('Main');
 
     } catch (err) {
       if (err.code === 'auth/invalid-email') {

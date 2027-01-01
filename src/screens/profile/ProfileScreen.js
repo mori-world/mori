@@ -96,13 +96,11 @@ export default function ProfileScreen() {
           onPress: async () => {
             try {
               await signOut(auth);
-
-              navigation.getParent()?.getParent()?.reset({
-                index: 0,
-                routes: [{ name: 'Auth' }],
-              });
             } catch (error) {
-              Alert.alert('Error', 'Unable to log out. Please try again.');
+              Alert.alert(
+                'Error',
+                'Unable to log out. Please try again.'
+              );
             }
           },
         },
@@ -519,24 +517,24 @@ const styles = StyleSheet.create({
   },
 
   logoutButton: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: '#EAD6D9',
-  borderWidth: 1,
-  borderColor: '#572D35',
-  borderRadius: 10,
-  paddingVertical: 14,
-  marginHorizontal: 20,
-  marginTop: 25,
-  marginBottom: 25,
-  gap: 10,
-},
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EAD6D9',
+    borderWidth: 1,
+    borderColor: '#572D35',
+    borderRadius: 10,
+    paddingVertical: 14,
+    marginHorizontal: 20,
+    marginTop: 25,
+    marginBottom: 25,
+    gap: 10,
+  },
 
-logoutText: {
-  fontFamily: theme.fonts.bold,
-  fontSize: 14,
-  color: '#572D35',
-  letterSpacing: 2,
-},
+  logoutText: {
+    fontFamily: theme.fonts.bold,
+    fontSize: 14,
+    color: '#572D35',
+    letterSpacing: 2,
+  },
 });

@@ -1,4 +1,4 @@
-import { useState, useCallback} from 'react';
+import { useState, useCallback } from 'react';
 import { StatusBar } from 'expo-status-bar';
 
 import {
@@ -6,7 +6,7 @@ import {
   useNavigationContainerRef,
 } from '@react-navigation/native';
 
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
@@ -29,7 +29,7 @@ import { Provider } from 'react-redux';
 import store from './src/store/store';
 import LibraryLoader from './src/components/LibraryLoader';
 
-import { UserProvider } from './src/context/UserContext';
+import { UserProvider, useUser } from './src/context/UserContext';
 
 import {
   useFonts,
@@ -45,6 +45,19 @@ import {
 const Stack = createNativeStackNavigator();
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Provider store={store}>
+        <UserProvider>
+          <AppContent />
+        </UserProvider>
+      </Provider>
+    </SafeAreaProvider>
+  );
+}
+
+function AppContent() {
+  const { user, userData, loading } = useUser();
   const navigationRef = useNavigationContainerRef();
 
   const [headerColor, setHeaderColor] = useState(
@@ -126,88 +139,95 @@ export default function App() {
     }
   };
 
-  if (!fontsLoaded) {
-    return null;
+  if (!fontsLoaded || loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#572D35" />
+      </View>
+    );
   }
 
   return (
-    <SafeAreaProvider>
-      <Provider store={store}>
-        <UserProvider>
-          <LibraryLoader />
+    <>
+      <LibraryLoader />
 
-          {showEntryPage ? (
-            <EntryPage onFinish={finishEntryPage} />
-          ) : (
-          <NavigationContainer
-            ref={navigationRef}
-            onReady={updateHeaderColor}
-            onStateChange={updateHeaderColor}
-          >
-            <SafeAreaView
-              style={[
-                styles.safeArea,
-                { backgroundColor: showHeader
+      {showEntryPage ? (
+        <EntryPage onFinish={finishEntryPage} />
+      ) : (
+        <NavigationContainer
+          ref={navigationRef}
+          onReady={updateHeaderColor}
+          onStateChange={updateHeaderColor}
+        >
+          <SafeAreaView
+            style={[
+              styles.safeArea,
+              {
+                backgroundColor: user && showHeader
                   ? headerColor
                   : 'transparent',
-                 },
-              ]}
-              edges={showHeader 
-              ? ['top', 'left', 'right'] 
+              },
+            ]}
+            edges={user && showHeader
+              ? ['top', 'left', 'right']
               : ['left', 'right']}
-            >
-              <StatusBar style="auto" />
+          >
+            <StatusBar style="auto" />
 
-              {showHeader && (
-                <View
-                  style={[
-                    styles.headerWrapper,
-                    { backgroundColor: headerColor },
-                  ]}
-                >
-                  <MoriHeader />
-                </View>
-              )}
-
-              <Stack.Navigator
-                screenOptions={{ headerShown: false }}
+            {user && showHeader && (
+              <View
+                style={[
+                  styles.headerWrapper,
+                  { backgroundColor: headerColor },
+                ]}
               >
-                <Stack.Screen
-                  name="Auth"
-                  component={AuthScreen}
-                />
+                <MoriHeader />
+              </View>
+            )}
 
-                <Stack.Screen
-                  name="Main"
-                  component={TabNavigator}
-                />
+            <Stack.Navigator
+              screenOptions={{ headerShown: false }}
+            >
+              {user && userData ? (
+                <>
+                  <Stack.Screen
+                    name="Main"
+                    component={TabNavigator}
+                  />
 
-                <Stack.Screen
-                  name="AccountCreation"
-                  component={AccountCreationScreen}
-                />
+                  <Stack.Screen
+                    name="BookDetails"
+                    component={BookDetailsScreen}
+                  />
 
-                <Stack.Screen
-                  name="BookDetails"
-                  component={BookDetailsScreen}
-                />
+                  <Stack.Screen
+                    name="Home"
+                    component={HomeScreen}
+                  />
 
-                <Stack.Screen
-                  name="Home"
-                  component={HomeScreen}
-                />
+                  <Stack.Screen
+                    name="MysteryMatchQuizScreen"
+                    component={MysteryMatchQuizScreen}
+                  />
+                </>
+              ) : (
+                <>
+                  <Stack.Screen
+                    name="Auth"
+                    component={AuthScreen}
+                  />
 
-                <Stack.Screen
-                  name="MysteryMatchQuizScreen"
-                  component={MysteryMatchQuizScreen}
-                />
-              </Stack.Navigator>
-            </SafeAreaView>
-          </NavigationContainer>
-          )}
-        </UserProvider>
-      </Provider>
-    </SafeAreaProvider>
+                  <Stack.Screen
+                    name="AccountCreation"
+                    component={AccountCreationScreen}
+                  />
+                </>
+              )}
+            </Stack.Navigator>
+          </SafeAreaView>
+        </NavigationContainer>
+      )}
+    </>
   );
 }
 
@@ -219,5 +239,12 @@ const styles = StyleSheet.create({
   headerWrapper: {
     width: '100%',
     paddingTop: 10,
+  },
+
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F8F2EE',
   },
 });
